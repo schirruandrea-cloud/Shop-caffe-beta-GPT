@@ -3943,7 +3943,9 @@ function pgHome(el){
  <button onclick="apriElenco12('aperti')">Ordini aperti <b>${conta('DA FARE')}</b></button>
  <button onclick="apriElenco12('consegnati')">Ordini consegnati <b>${conta('CONSEGNATA')}</b></button>
  <button class="home-import" onclick="mostraPrevisioniRiordino()">Previsioni di riordino</button>
- </div></section>`
+ </div>
+ <button class="btn btn-ok" style="margin-top:16px" onclick="esportaBackup()">Backup giornaliero</button>
+ </section>`
 }
 
 function pgIncassi(el) {
