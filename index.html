@@ -468,6 +468,12 @@ button:focus-visible, summary:focus-visible, input:focus-visible { outline: 2px 
 
 
 
+<style>
+.opera12{min-height:100%;display:flex;flex-direction:column}
+.backup-giornaliero{margin-top:auto;padding-top:16px;text-align:center}
+.backup-giornaliero .btn{min-height:76px;font-size:19px;border-radius:17px;margin-bottom:7px}
+#ultimo-backup-giornaliero{font-size:13px;color:var(--br2);padding-bottom:4px}
+</style>
 </head>
 <body>
 <div id="app">
@@ -3944,7 +3950,7 @@ function pgHome(el){
  <button onclick="apriElenco12('consegnati')">Ordini consegnati <b>${conta('CONSEGNATA')}</b></button>
  <button class="home-import" onclick="mostraPrevisioniRiordino()">Previsioni di riordino</button>
  </div>
- <button class="btn btn-ok" style="margin-top:16px" onclick="esportaBackup()">Backup giornaliero</button>
+ <div class="backup-giornaliero"><button class="btn btn-ok" onclick="esportaBackup()">Backup giornaliero</button><p id="ultimo-backup-giornaliero" aria-live="polite">${testoUltimoBackup()}</p></div>
  </section>`
 }
 
@@ -4193,8 +4199,19 @@ function backupNome(prefisso = 'shop-caffe-beta') {
   return prefisso + '-' + new Date().toISOString().replace(/[:.]/g, '-') + '.json';
 }
 
+function testoUltimoBackup() {
+  try {
+    const raw=localStorage.getItem(DBK+':ultimo-backup');
+    const d=raw?new Date(raw):null;
+    if(d&&Number.isFinite(d.getTime()))return 'Ultimo backup esportato: '+d.toLocaleString('it-IT');
+  } catch(e) {}
+  return 'Nessun backup effettuato';
+}
 function esportaBackup() {
   scaricaFile(JSON.stringify(DB, null, 2), 'application/json', backupNome());
+  try {localStorage.setItem(DBK+':ultimo-backup',new Date().toISOString());} catch(e) {}
+  const indicatore=document.getElementById('ultimo-backup-giornaliero');
+  if(indicatore)indicatore.textContent=testoUltimoBackup();
   toast('Backup generato. Verifica il file nei download.');
 }
 
